@@ -69,6 +69,8 @@ lazy val `integration-tests-pekko-aws1` = project
   )
   .settings(
     BuildCommon.commonSettings,
+    // Pekko 2 dropped Scala 2.12
+    crossScalaVersions := Seq("2.13.18", "3.3.8"),
     libraryDependencies ++= Dependencies.IntegrationTestPekko,
     publish / skip := true,
     Test / skip := BuildCommon.skipIntegrationTests.value
@@ -82,6 +84,8 @@ lazy val `integration-tests-pekko-aws2` = project
   )
   .settings(
     BuildCommon.commonSettings,
+    // Pekko 2 dropped Scala 2.12
+    crossScalaVersions := Seq("2.13.18", "3.3.8"),
     libraryDependencies ++= Dependencies.IntegrationTestPekko,
     publish / skip := true,
     Test / skip := BuildCommon.skipIntegrationTests.value
