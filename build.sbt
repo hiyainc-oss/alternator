@@ -134,9 +134,8 @@ lazy val `alternator-pekko-base` = (project in file("pekko-base"))
   .dependsOn(`alternator-core`)
   .settings(
     BuildCommon.commonSettings,
-    // Pekko 2 dropped Scala 2.12
-    crossScalaVersions := Seq("2.13.18", "3.3.8"),
     libraryDependencies ++= Dependencies.PekkoBase,
+    BuildCommon.pekko2Settings
   )
 
 lazy val `alternator-pekko-aws2` = (project in file("pekko-aws2"))
@@ -146,9 +145,8 @@ lazy val `alternator-pekko-aws2` = (project in file("pekko-aws2"))
   )
   .settings(
     BuildCommon.commonSettings,
-    // Pekko 2 dropped Scala 2.12
-    crossScalaVersions := Seq("2.13.18", "3.3.8"),
-    libraryDependencies ++= Dependencies.PekkoAws2
+    libraryDependencies ++= Dependencies.PekkoAws2,
+    BuildCommon.pekko2Settings
   )
 
 lazy val `alternator-pekko-aws1` = (project in file("pekko-aws1"))
@@ -158,9 +156,8 @@ lazy val `alternator-pekko-aws1` = (project in file("pekko-aws1"))
   )
   .settings(
     BuildCommon.commonSettings,
-    // Pekko 2 dropped Scala 2.12
-    crossScalaVersions := Seq("2.13.18", "3.3.8"),
-    libraryDependencies ++= Dependencies.PekkoAws1
+    libraryDependencies ++= Dependencies.PekkoAws1,
+    BuildCommon.pekko2Settings
   )
 
 // Integration test subprojects (defined in integration-tests/build.sbt)
