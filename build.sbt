@@ -163,6 +163,10 @@ lazy val `alternator-pekko-aws1` = (project in file("pekko-aws1"))
 // Integration test subprojects (defined in integration-tests/build.sbt)
 lazy val `integration-tests` = project
   .in(file("integration-tests"))
+  .aggregate(
+    Seq("base", "akka-aws1", "akka-aws2", "cats-aws1", "cats-aws2", "pekko-aws1", "pekko-aws2")
+      .map(m => LocalProject(s"integration-tests-$m"): ProjectReference): _*
+  )
   .settings(
     publish / skip := true,
     Test / skip := BuildCommon.skipIntegrationTests.value
