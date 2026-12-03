@@ -65,7 +65,7 @@ object LocalDynamoDB {
   }
 
   def schema[T](implicit T: TableSchema[T]): SchemaMagnet = new SchemaMagnet {
-    private val first :: rest = T.schema
+    private val first :: rest = (T.schema: @unchecked)
 
     override def hashKey: String = first._1
     override def rangeKey: Option[String] = rest.headOption.map(_._1)

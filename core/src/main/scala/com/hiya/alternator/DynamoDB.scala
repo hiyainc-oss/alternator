@@ -29,7 +29,7 @@ trait WriteScheduler[F[_]] {
 sealed trait ConditionResult[+T]
 object ConditionResult {
   final case class Success[T](value: Option[DynamoFormat.Result[T]]) extends ConditionResult[T]
-  final case object Failed extends ConditionResult[Nothing]
+  case object Failed extends ConditionResult[Nothing]
 }
 
 trait BatchWriteResult[Request, Response, AV] extends Any {

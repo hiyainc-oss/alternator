@@ -19,9 +19,16 @@ object BuildCommon {
       case Some((2, p)) if p < 13 => Set(
         ScalacOptions.warnOption("conf:cat=unused-locals:s")
       )
-      case _ => Set(
+      case Some((2, _)) => Set(
         ScalacOptions.warnOption("conf:cat=unused-imports&origin=scala.collection.compat._:s"),
       )
+      // Scala 3 -Wconf has no unused-imports category
+      case _ => Set.empty
+    }),
+    // Scala 3 can't scope the filter to scala.collection.compat (needed for 2.12); 2.13 still checks imports
+    tpolecatExcludeOptions ++= (CrossVersion.partialVersion(scalaVersion.value) match {
+      case Some((3, _)) => Set(ScalacOptions.warnUnusedImports)
+      case _            => Set.empty
     }),
     tpolecatScalacOptions ++= Set(
   //   ScalacOptions.release(javaVersion),
