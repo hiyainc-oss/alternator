@@ -7,6 +7,23 @@ object BuildCommon {
   // Skip integration tests in CI unless explicitly requested
   lazy val skipIntegrationTests = settingKey[Boolean]("Skip integration tests in CI")
 
+  // Pekko 2 has no Scala 2.12 build. Keep 2.12 in crossScalaVersions so `++2.12.x` still switches
+  // these projects (otherwise they stay on 2.13 and fail to resolve their 2.12 siblings), but make
+  // them empty and unpublished there. Must come after the project's own libraryDependencies.
+  private val isScala212 = Def.setting(scalaBinaryVersion.value == "2.12")
+
+  lazy val pekko2Settings: Seq[Def.Setting[_]] = Seq(
+    crossScalaVersions := Seq("2.13.18", "2.12.19", "3.3.8"),
+    libraryDependencies := {
+      val deps = libraryDependencies.value
+      if (isScala212.value) deps.filterNot(_.organization == "org.apache.pekko") else deps
+    },
+    Compile / sources := { if (isScala212.value) Nil else (Compile / sources).value },
+    Test / sources := { if (isScala212.value) Nil else (Test / sources).value },
+    publish / skip := isScala212.value || (publish / skip).value,
+    publishLocal / skip := isScala212.value || (publishLocal / skip).value
+  )
+
   lazy val commonSettings = Seq(
     libraryDependencies ++= {
       CrossVersion.partialVersion(scalaVersion.value) match {

@@ -57,7 +57,7 @@ libraryDependencies += "com.hiya" %% "alternator-akka-aws2" % "0.12.0"
 libraryDependencies += "com.hiya" %% "alternator-akka-aws1" % "0.12.0"
 ```
 
-> **Note**: Both Akka 2.6.21 and Apache Pekko 1.4.0 are supported. Pekko is an open-source fork of Akka maintained by the Apache Software Foundation with the same API but without licensing concerns. New projects should prefer Pekko.
+> **Note**: Both Akka 2.6.21 and Apache Pekko 2.0 are supported. The Pekko modules require Java 17+ and Scala 2.13 or 3 (Pekko 2 has no Scala 2.12 build). Pekko is an open-source fork of Akka maintained by the Apache Software Foundation with the same API but without licensing concerns. New projects should prefer Pekko.
 
 > **Note:** Current version is 0.12.0. Check [releases](https://github.com/hiyainc-oss/alternator/releases) for the latest version
 
@@ -272,9 +272,11 @@ Contributions are welcome! See [CONTRIBUTING.md](CONTRIBUTING.md) for guidelines
 
 ## Scala Version Support
 
-- Scala 2.12.19
+- Scala 2.12.19 (all modules except `alternator-pekko-*`)
 - Scala 2.13.18
 - Scala 3.3.8
+
+The `alternator-pekko-*` modules use Apache Pekko 2.0, which requires Java 17+.
 
 ## Acknowledgments
 

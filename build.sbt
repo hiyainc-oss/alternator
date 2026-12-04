@@ -135,6 +135,7 @@ lazy val `alternator-pekko-base` = (project in file("pekko-base"))
   .settings(
     BuildCommon.commonSettings,
     libraryDependencies ++= Dependencies.PekkoBase,
+    BuildCommon.pekko2Settings
   )
 
 lazy val `alternator-pekko-aws2` = (project in file("pekko-aws2"))
@@ -144,7 +145,8 @@ lazy val `alternator-pekko-aws2` = (project in file("pekko-aws2"))
   )
   .settings(
     BuildCommon.commonSettings,
-    libraryDependencies ++= Dependencies.PekkoAws2
+    libraryDependencies ++= Dependencies.PekkoAws2,
+    BuildCommon.pekko2Settings
   )
 
 lazy val `alternator-pekko-aws1` = (project in file("pekko-aws1"))
@@ -154,12 +156,17 @@ lazy val `alternator-pekko-aws1` = (project in file("pekko-aws1"))
   )
   .settings(
     BuildCommon.commonSettings,
-    libraryDependencies ++= Dependencies.PekkoAws1
+    libraryDependencies ++= Dependencies.PekkoAws1,
+    BuildCommon.pekko2Settings
   )
 
 // Integration test subprojects (defined in integration-tests/build.sbt)
 lazy val `integration-tests` = project
   .in(file("integration-tests"))
+  .aggregate(
+    Seq("base", "akka-aws1", "akka-aws2", "cats-aws1", "cats-aws2", "pekko-aws1", "pekko-aws2")
+      .map(m => LocalProject(s"integration-tests-$m"): ProjectReference): _*
+  )
   .settings(
     publish / skip := true,
     Test / skip := BuildCommon.skipIntegrationTests.value
