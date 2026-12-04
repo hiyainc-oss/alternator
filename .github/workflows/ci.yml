@@ -38,7 +38,8 @@ jobs:
           jvm: temurin:17
           apps: sbt
       - name: Run unit tests
-        run: sbt ++${{ matrix.scala }} test
+        # One quoted command: `++v test` skips projects without v in crossScalaVersions; `++v` then `test` doesn't
+        run: sbt "++${{ matrix.scala }} test"
         env:
           SBT_TPOLECAT_CI: true
 
@@ -65,7 +66,7 @@ jobs:
           apps: sbt
       - name: Run integration tests
         # Root `test`, not integration-tests/test: that aggregate includes Scala 2-only Akka projects, so it doesn't exist on 3.x
-        run: sbt ++${{ matrix.scala }} test
+        run: sbt "++${{ matrix.scala }} test"
         env:
           SBT_TPOLECAT_CI: true
           RUN_INTEGRATION_TESTS: true
