@@ -25,7 +25,7 @@ trait PekkoBase {
     acquire: => Future[T]
   )(release: T => Future[Unit])(s: T => Source[B]): Source[B] = {
     Source.lazyFuture(() => acquire).flatMapConcat { t =>
-      s(t).watchTermination() { (_, done) =>
+      s(t).watchTermination { (_, done) =>
         done.onComplete(_ => release(t))(JdkCompat.parasitic)
       }
     }

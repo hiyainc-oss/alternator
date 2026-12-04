@@ -71,7 +71,8 @@ lazy val `integration-tests-pekko-aws1` = project
     BuildCommon.commonSettings,
     libraryDependencies ++= Dependencies.IntegrationTestPekko,
     publish / skip := true,
-    Test / skip := BuildCommon.skipIntegrationTests.value
+    Test / skip := BuildCommon.skipIntegrationTests.value,
+    BuildCommon.pekko2Settings
   )
 
 lazy val `integration-tests-pekko-aws2` = project
@@ -84,5 +85,6 @@ lazy val `integration-tests-pekko-aws2` = project
     BuildCommon.commonSettings,
     libraryDependencies ++= Dependencies.IntegrationTestPekko,
     publish / skip := true,
-    Test / skip := BuildCommon.skipIntegrationTests.value
+    Test / skip := BuildCommon.skipIntegrationTests.value,
+    BuildCommon.pekko2Settings
   )

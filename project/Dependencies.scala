@@ -2,7 +2,7 @@ import sbt.*
 
 object Dependencies {
   private val akkaV = "2.6.21"
-  private val pekkoV = "1.4.0"
+  private val pekkoV = "2.0.0"
   private val jacksonV = "2.17.2"
   private val testcontainersScalaV = "0.44.0"
 
