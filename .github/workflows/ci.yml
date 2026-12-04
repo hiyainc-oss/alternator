@@ -64,7 +64,8 @@ jobs:
           jvm: temurin:17
           apps: sbt
       - name: Run integration tests
-        run: sbt ++${{ matrix.scala }} integration-tests/test
+        # Root `test`, not integration-tests/test: that aggregate includes Scala 2-only Akka projects, so it doesn't exist on 3.x
+        run: sbt ++${{ matrix.scala }} test
         env:
           SBT_TPOLECAT_CI: true
           RUN_INTEGRATION_TESTS: true
