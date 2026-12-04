@@ -161,6 +161,6 @@ object PekkoAws2WriteScheduler extends BatchedWriteBehavior[JMap[String, Attribu
   }
 
   def terminate(actorRef: ActorRef[BatchedRequest])(implicit timeout: Timeout, scheduler: Scheduler): Future[Done] = {
-    actorRef.ask(GracefulShutdown)
+    actorRef.ask(GracefulShutdown(_))
   }
 }

@@ -168,6 +168,8 @@ lazy val `integration-tests` = project
       .map(m => LocalProject(s"integration-tests-$m"): ProjectReference): _*
   )
   .settings(
+    // Akka subprojects are Scala 2 only; on 3.x the root still aggregates the cats/pekko ones directly
+    crossScalaVersions := Seq("2.13.18", "2.12.19"),
     publish / skip := true,
     Test / skip := BuildCommon.skipIntegrationTests.value
   )

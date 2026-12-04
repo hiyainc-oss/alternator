@@ -29,26 +29,35 @@ object DerivedDynamoFormat:
     val formats = summonAll[Tuple.Map[m.MirroredElemTypes, DynamoFormat]].toList
       .asInstanceOf[List[DynamoFormat[Any]]]
 
-    new DerivedDynamoFormat[A]:
-      override def writeFields[AV: AttributeValue](value: A): util.Map[String, AV] =
-        val product = value.asInstanceOf[Product]
-        val entries = labels
-          .zip(formats)
-          .zip(product.productIterator.toList)
-          .flatMap { case ((label, fmt), v) =>
-            if fmt.isEmpty(v) then None
-            else Some(label -> fmt.write[AV](v))
-          }
-        entries.toMap.asJava
+    new ProductFormat[A](labels, formats, m)
 
-      override def readFields[AV: AttributeValue](av: util.Map[String, AV]): Result[A] =
-        val AV = summon[AttributeValue[AV]]
-        labels
-          .zip(formats)
-          .traverse { case (label, fmt) =>
-            fmt.read(av.getOrDefault(label, AV.nullValue)).left.map(_.withFieldName(label))
-          }
-          .map(values => m.fromProduct(Tuple.fromArray(values.toArray)))
+  /** Codec for a derived case class. A named class, not an anonymous one in `deriveProduct`, so it isn't duplicated at
+    * every inline site. Not private — inline methods expand at call sites outside this object.
+    */
+  final class ProductFormat[A](
+    labels: List[String],
+    formats: List[DynamoFormat[Any]],
+    m: Mirror.ProductOf[A]
+  ) extends DerivedDynamoFormat[A]:
+    override def writeFields[AV: AttributeValue](value: A): util.Map[String, AV] =
+      val product = value.asInstanceOf[Product]
+      val entries = labels
+        .zip(formats)
+        .zip(product.productIterator.toList)
+        .flatMap { case ((label, fmt), v) =>
+          if fmt.isEmpty(v) then None
+          else Some(label -> fmt.write[AV](v))
+        }
+      entries.toMap.asJava
+
+    override def readFields[AV: AttributeValue](av: util.Map[String, AV]): Result[A] =
+      val AV = summon[AttributeValue[AV]]
+      labels
+        .zip(formats)
+        .traverse { case (label, fmt) =>
+          fmt.read(av.getOrDefault(label, AV.nullValue)).left.map(_.withFieldName(label))
+        }
+        .map(values => m.fromProduct(Tuple.fromArray(values.toArray)))
 
   // ------------------------------------------------------------------
   // Sums (sealed trait)
@@ -121,18 +130,22 @@ object DerivedDynamoFormat:
     val labels = constValueTuple[m.MirroredElemLabels].productIterator.toList.asInstanceOf[List[String]]
     val variants = summonVariants[m.MirroredElemTypes].asInstanceOf[List[VariantDef[A]]]
 
-    new DerivedDynamoFormat[A]:
-      override def writeFields[AV: AttributeValue](value: A): util.Map[String, AV] =
-        val ord = m.ordinal(value)
-        val label = labels(ord)
-        Map(label -> variants(ord).write[AV](label, value)).asJava
+    new SumFormat[A](labels, variants, m)
 
-      override def readFields[AV: AttributeValue](av: util.Map[String, AV]): Result[A] =
-        labels
-          .zip(variants)
-          .iterator
-          .collectFirst {
-            case (label, variant) if av.containsKey(label) =>
-              variant.read[AV](label, av.get(label))
-          }
-          .getOrElse(Left(DynamoAttributeError.IllegalDiscriminator))
+  /** Codec for a derived sealed trait; named for the same reason as [[ProductFormat]]. */
+  final class SumFormat[A](labels: List[String], variants: List[VariantDef[A]], m: Mirror.SumOf[A])
+    extends DerivedDynamoFormat[A]:
+    override def writeFields[AV: AttributeValue](value: A): util.Map[String, AV] =
+      val ord = m.ordinal(value)
+      val label = labels(ord)
+      Map(label -> variants(ord).write[AV](label, value)).asJava
+
+    override def readFields[AV: AttributeValue](av: util.Map[String, AV]): Result[A] =
+      labels
+        .zip(variants)
+        .iterator
+        .collectFirst {
+          case (label, variant) if av.containsKey(label) =>
+            variant.read[AV](label, av.get(label))
+        }
+        .getOrElse(Left(DynamoAttributeError.IllegalDiscriminator))

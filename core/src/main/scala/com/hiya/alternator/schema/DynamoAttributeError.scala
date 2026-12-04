@@ -27,11 +27,11 @@ object DynamoAttributeError {
     override def message: String = s"AttributeValue is not a $typeName: $av"
   }
 
-  final case object AttributeIsNull extends FormatError {
+  case object AttributeIsNull extends FormatError {
     override def message: String = "should not be null"
   }
 
-  final case object IllegalDiscriminator extends FormatError {
+  case object IllegalDiscriminator extends FormatError {
     override def message: String = "Cannot find valid discriminator"
   }
 }

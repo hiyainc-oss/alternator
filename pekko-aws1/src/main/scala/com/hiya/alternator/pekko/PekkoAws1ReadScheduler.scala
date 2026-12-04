@@ -135,6 +135,6 @@ object PekkoAws1ReadScheduler extends BatchedReadBehavior[JMap[String, Attribute
   }
 
   def terminate(actorRef: ActorRef[BatchedRequest])(implicit timeout: Timeout, scheduler: Scheduler): Future[Done] = {
-    actorRef.ask(GracefulShutdown)
+    actorRef.ask(GracefulShutdown(_))
   }
 }
